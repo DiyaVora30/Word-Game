@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Guess the Word Game</title>
+</head>
+<body style="text-align:center; font-family:Arial; margin-top:100px;">
+
+  <h2>Guess the Word Game</h2>
+  <p id="word"></p>
+  <p>Attempts left: <span id="tries"></span></p>
+
+  <input type="text" id="letter" maxlength="1" placeholder="Enter a letter">
+  <button onclick="guess()">Guess</button>
+
+  <p id="result"></p>
+
+  <script>
+    // Array of words
+    let words = ["apple", "mango", "banana", "carrot", "grapes", "orange", "tomato"];
+    let word = "";      // selected word
+    let shown = [];     // shown word (like _ _ _)
+    let tries = 3;      // attempts
+
+    // Start the game
+    function start() {
+      word = words[Math.floor(Math.random() * words.length)];
+      shown = word.split("").map(() => "_");
+
+      // show 1 random letter as hint
+      let hint = Math.floor(Math.random() * word.length);
+      shown[hint] = word[hint];
+
+      tries = 3;
+      document.getElementById("result").innerText = "";
+      update();
+    }
+
+    // Update the display
+    function update() {
+      document.getElementById("word").innerText = shown.join(" ");
+      document.getElementById("tries").innerText = tries;
+    }
+
+    // When user guesses
+    function guess() {
+      let ch = document.getElementById("letter").value.toLowerCase();
+      document.getElementById("letter").value = "";
+
+      if (ch == "" || ch.length != 1) return alert("Enter one letter!");
+
+      if (word.includes(ch)) {
+        for (let i = 0; i < word.length; i++) {
+          if (word[i] === ch) shown[i] = ch;
+        }
+      } else {
+        tries--;
+      }
+
+      update();
+
+      if (!shown.includes("_")) {
+        document.getElementById("result").innerText = " You Won! Word: " + word;
+      } else if (tries == 0) {
+        document.getElementById("result").innerText = " You Lost! Word: " + word;
+        setTimeout(start, 2000); // restart only when lost
+      }
+    }
+
+    start(); // game start
+  </script>
+
+</body>
+</html>
